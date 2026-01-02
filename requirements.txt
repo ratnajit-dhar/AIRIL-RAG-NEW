@@ -1,0 +1,18 @@
+# Core LangChain
+langchain
+langchain-community
+langchain-text-splitters
+langchain-huggingface
+
+# Vector store
+faiss-cpu
+
+# Embeddings (free, local, multilingual)
+sentence-transformers
+
+# PDF loading
+pymupdf
+
+# Utilities
+numpy
+tqdm

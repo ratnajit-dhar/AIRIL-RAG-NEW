@@ -1,0 +1,63 @@
+# inspect_chunks.py
+from pathlib import Path
+
+from langchain_community.vectorstores import FAISS
+from langchain_huggingface import HuggingFaceEmbeddings
+
+# -----------------------------
+# Config
+# -----------------------------
+FAISS_DIR = Path("store/faiss_index")
+EMBED_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+
+SHOW_N = 5        # number of chunks to show
+MAX_CHARS = 800  # truncate long chunks for display
+
+
+def main():
+    if not FAISS_DIR.exists():
+        print(f"❌ FAISS index not found at {FAISS_DIR}")
+        return
+
+    embeddings = HuggingFaceEmbeddings(model_name=EMBED_MODEL)
+
+    vectordb = FAISS.load_local(
+        str(FAISS_DIR),
+        embeddings,
+        allow_dangerous_deserialization=True,
+    )
+
+    # Access underlying stored documents
+    docs = vectordb.docstore._dict
+
+    print(f"📦 Total chunks in index: {len(docs)}\n")
+
+    for i, doc in enumerate(docs.values()):
+        if i >= SHOW_N:
+            break
+
+        print("=" * 90)
+        print(f"Chunk #{i + 1}")
+        print("-" * 90)
+
+        source = doc.metadata.get("source", "unknown")
+        page = doc.metadata.get("page", "N/A")
+
+        print(f"Source : {source}")
+        print(f"Page   : {page}")
+        print("-" * 90)
+
+        text = doc.page_content.strip()
+        print(text[:MAX_CHARS])
+
+        if len(text) > MAX_CHARS:
+            print("\n... (truncated)")
+
+        print()
+
+    print("=" * 90)
+    print("✅ Chunk inspection finished")
+
+
+if __name__ == "__main__":
+    main()
